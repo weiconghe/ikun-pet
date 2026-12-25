@@ -342,6 +342,67 @@ def test_weather_menu():
     print("ok weather_menu: 「查询天气」在「巡逻」之后并绑定 show_weather")
 
 
+def test_delete_skin_menu(tmp_root):
+    """删除形象子菜单：没有用户皮肤时不显示；有用户皮肤时显示对应条目。"""
+    import pet as _pet
+    saved = (_pet.PETS_DIR, _pet.CURRENT_FILE)
+    _pet.PETS_DIR = tmp_root / "pets"
+    _pet.PETS_DIR.mkdir(parents=True)
+    _pet.CURRENT_FILE = tmp_root / "current.txt"
+    try:
+        try:
+            p = _pet.Pet()
+        except Exception as e:
+            _pet.PETS_DIR, _pet.CURRENT_FILE = saved
+            print(f"skip delete_skin_menu: {e}")
+            return
+        cascades = []
+
+        class FakeMenu:
+            def __init__(self, *a, **kw):
+                pass
+
+            def add_command(self, **kw):
+                pass
+
+            def add_checkbutton(self, **kw):
+                pass
+
+            def add_radiobutton(self, **kw):
+                pass
+
+            def add_separator(self):
+                pass
+
+            def add_cascade(self, **kw):
+                cascades.append(kw["label"])
+
+            def tk_popup(self, *a):
+                pass
+
+        class E:
+            x_root = y_root = 0
+
+        real_menu = _pet.tk.Menu
+        _pet.tk.Menu = FakeMenu
+        try:
+            p._popup(E())
+            assert "删除形象" not in cascades, "没有用户皮肤时不应显示删除形象"
+            cascades.clear()
+            skin = _pet.PETS_DIR / "mypet"
+            skin.mkdir()
+            (skin / "meta.json").write_text(
+                '{"id":"mypet","version":1,"anims":{"idle":[0,1]}}', encoding="utf-8")
+            p._popup(E())
+            assert "删除形象" in cascades, "有用户皮肤时应显示删除形象"
+        finally:
+            _pet.tk.Menu = real_menu
+            p.root.destroy()
+    finally:
+        _pet.PETS_DIR, _pet.CURRENT_FILE = saved
+    print("ok delete_skin_menu: 空用户目录隐藏 / 有用户皮肤显示")
+
+
 def test_weather_flow(tmp_root):
     """查询流程：忙碌忽略重复 / 结果经 poll 落地 / 失败卡 / 12 秒到期 / 缓存命中不再取数。"""
     import pet as _pet
@@ -1038,6 +1099,8 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as d:
         test_weather_card_layout(Path(d))
     test_weather_menu()
+    with tempfile.TemporaryDirectory() as d:
+        test_delete_skin_menu(Path(d))
     with tempfile.TemporaryDirectory() as d:
         test_weather_flow(Path(d))
     with tempfile.TemporaryDirectory() as d:

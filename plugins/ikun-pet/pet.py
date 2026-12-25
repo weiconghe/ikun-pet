@@ -1071,13 +1071,15 @@ class Pet:
             pets_menu.add_command(label=f"{name} ({pid}){mark}",
                                   command=lambda pid=pid: self._switch_pet(pid))
         m.add_cascade(label="换形象", menu=pets_menu)
-        # 删除形象（只删用户导入的，内置的随插件走）；当前形象被删则切默认
-        del_menu = tk.Menu(m, tearoff=0)
-        for pdir in sorted(PETS_DIR.glob("*/meta.json")):
-            pid = pdir.parent.name
-            del_menu.add_command(label=f"🗑 {pid}",
-                                 command=lambda pid=pid: self._delete_pet(pid))
-        m.add_cascade(label="删除形象", menu=del_menu)
+        # 删除形象（只删用户导入/下载的，内置的随插件走）；没有用户形象就不显示空菜单
+        user_pets = sorted(PETS_DIR.glob("*/meta.json"))
+        if user_pets:
+            del_menu = tk.Menu(m, tearoff=0)
+            for pdir in user_pets:
+                pid = pdir.parent.name
+                del_menu.add_command(label=f"🗑 {pid}",
+                                     command=lambda pid=pid: self._delete_pet(pid))
+            m.add_cascade(label="删除形象", menu=del_menu)
         # 大小：50%~200%，最近邻缩放（像素画不糊），选择持久化
         size_menu = tk.Menu(m, tearoff=0)
         sv = tk.DoubleVar(value=self.scale)

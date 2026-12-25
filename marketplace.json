@@ -5,7 +5,7 @@
     {
       "name": "ikun-pet",
       "source": "./plugins/ikun-pet",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "description": "坤坤桌宠：随 ZCode 会话状态巡逻、跳跃、提醒审阅的桌面像素宠物。",
       "displayName": "ikun 桌宠",
       "displayName_i18n": { "zh-CN": "ikun 桌宠" },
