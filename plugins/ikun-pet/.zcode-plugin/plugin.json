@@ -1,0 +1,8 @@
+{
+  "name": "ikun-pet",
+  "version": "0.2.0",
+  "description": "坤坤桌宠：随 ZCode 会话状态巡逻、跳跃、提醒审阅的桌面像素宠物。",
+  "author": { "name": "weiconghe" },
+  "license": "MIT",
+  "hooks": "./hooks/hooks.json"
+}

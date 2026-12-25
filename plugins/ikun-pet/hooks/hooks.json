@@ -1,0 +1,59 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/pet_hook.py\" --ensure-running",
+            "timeoutMs": 8000
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/pet_hook.py\" --event UserPromptSubmit --sid \"${CLAUDE_SESSION_ID}\"",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/pet_hook.py\" --event PermissionRequest --sid \"${CLAUDE_SESSION_ID}\"",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/pet_hook.py\" --event PostToolUseFailure --sid \"${CLAUDE_SESSION_ID}\"",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python \"${CLAUDE_PLUGIN_ROOT}/pet_hook.py\" --event Stop --sid \"${CLAUDE_SESSION_ID}\"",
+            "timeoutMs": 5000
+          }
+        ]
+      }
+    ]
+  }
+}

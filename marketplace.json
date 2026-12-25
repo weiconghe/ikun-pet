@@ -1,0 +1,16 @@
+{
+  "name": "ikun-pet",
+  "owner": { "name": "weiconghe" },
+  "plugins": [
+    {
+      "name": "ikun-pet",
+      "source": "./plugins/ikun-pet",
+      "version": "0.2.0",
+      "description": "坤坤桌宠：随 ZCode 会话状态巡逻、跳跃、提醒审阅的桌面像素宠物。",
+      "displayName": "ikun 桌宠",
+      "displayName_i18n": { "zh-CN": "ikun 桌宠" },
+      "description_i18n": { "zh-CN": "坤坤桌宠：随 ZCode 会话状态巡逻、跳跃、提醒审阅的桌面像素宠物。" },
+      "category": "utilities"
+    }
+  ]
+}
