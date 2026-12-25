@@ -228,7 +228,7 @@ def _http_get(url: str, proxy: str = None, timeout: float = 30) -> bytes:
 
 WEATHER_URL = "https://uapis.cn/api/v1/misc/weather?extended=true"
 WEATHER_TIMEOUT = 8
-CARD_W, CARD_H = 184, 140          # 卡片基准尺寸（scale=1）
+CARD_W, CARD_H = 184, 122          # 卡片基准尺寸（scale=1）
 CARD_SECONDS = 12.0                 # 卡片停留秒数
 WEATHER_TTL = 600                   # 成功结果内存缓存秒数
 
@@ -261,22 +261,6 @@ def num_text(v) -> str:
     if abs(f - round(f)) < 1e-9:
         return str(int(round(f)))
     return f"{f:.1f}"
-
-
-def observed_text(raw, now=None) -> str | None:
-    """观测时刻：绝对时间取 HH:MM，相对时间按当前时刻倒推；认不出返回 None。"""
-    if not raw:
-        return None
-    s = str(raw).strip()
-    m = re.search(r"\d{4}-\d{2}-\d{2}[ T](\d{1,2}):(\d{2})", s)
-    if m:
-        return f"{int(m.group(1)):02d}:{m.group(2)}"
-    m = re.search(r"(\d+)\s*分钟前", s)
-    if m:
-        if now is None:
-            now = time.time()
-        return time.strftime("%H:%M", time.localtime(now - int(m.group(1)) * 60))
-    return None
 
 
 def weather_glyph(code) -> str:
@@ -338,7 +322,6 @@ def parse_weather(body) -> dict | None:
         "humidity": humidity,
         "wind_kph": wind_kph(body.get("wind_power")),
         "icon": "" if icon is None else str(icon).strip(),
-        "observed": observed_text(body.get("report_time"), time.time()),
     }
 
 
@@ -373,7 +356,6 @@ def weather_view(snap: dict) -> dict:
             {"label": "湿度", "value": num_text(snap["humidity"]) + "%"},
             {"label": "风速", "value": num_text(snap["wind_kph"]) + " km/h"},
         ],
-        "footer": f"观测 {snap['observed']}" if snap.get("observed") else None,
     }
 
 
@@ -1025,11 +1007,6 @@ class Pet:
             self._bubble_ids.append(t)
             t = cv.create_text(x1 - pad, ry, anchor="e", text=row["value"],
                                font=("Microsoft YaHei UI", fs(9)), fill="#333333")
-            self._bubble_ids.append(t)
-        if view.get("footer"):
-            t = cv.create_text(x0 + pad, y0 + round(126 * s), anchor="w",
-                               text=view["footer"],
-                               font=("Microsoft YaHei UI", fs(8)), fill="#8A8A8A")
             self._bubble_ids.append(t)
 
     # ---- 交互 ----

@@ -236,7 +236,7 @@ def test_weather_card_layout(tmp_root):
         view = _pet.weather_view(_pet.parse_weather(WEATHER_SAMPLE))
         p._show_card(view, _pet.CARD_SECONDS)
         p.root.update()
-        assert p.CARD == _pet.CARD_H == 140
+        assert p.CARD == _pet.CARD_H == 122
         assert p.H == 250 + _pet.CARD_H and p.root.winfo_height() == p.H
         assert p.cv.winfo_height() == p.H, "画布应随卡片一起加高，否则只剩头部可见"
         assert p.cv.winfo_width() == p.W
@@ -247,8 +247,8 @@ def test_weather_card_layout(tmp_root):
         bottom = p.root.winfo_y() + p.root.winfo_height()
         p._set_scale(1.5)
         p.root.update()
-        assert p.CARD == round(_pet.CARD_H * 1.5) == 210
-        assert p.H == round(250 * 1.5) + 210
+        assert p.CARD == round(_pet.CARD_H * 1.5) == 183
+        assert p.H == round(250 * 1.5) + 183
         assert p.root.winfo_height() == p.H
         assert p.cv.winfo_width() == p.W and p.cv.winfo_height() == p.H, "缩放时画布也要同步"
         assert p.root.winfo_y() + p.root.winfo_height() == bottom, "缩放时底边不动"
@@ -511,7 +511,7 @@ def test_codex_pet_support():
 
 
 def test_weather_helpers():
-    """天气纯函数：风级换算、数值格式、观测时刻、图标表。"""
+    """天气纯函数：风级换算、数值格式、图标表。"""
     wk = pet.wind_kph
     assert wk("微风") == 15.5, "风名应取对应风级中值"
     assert wk("6-7") == 50.0, "区间取两级中值平均"
@@ -523,17 +523,12 @@ def test_weather_helpers():
     nt = pet.num_text
     assert nt(14.7) == "14.7" and nt(15.0) == "15" and nt(15.5) == "15.5"
 
-    now = time.mktime((2026, 12, 25, 15, 17, 0, 0, 0, -1))
-    assert pet.observed_text("2026-12-25 15:10:00", now) == "15:10"
-    assert pet.observed_text("7 分钟前发布", now) == "15:10", "相对时间应倒推"
-    assert pet.observed_text("昨天", now) is None and pet.observed_text(None, now) is None
-
     g = pet.weather_glyph
     assert g("100") == "☀" and g("101") == "⛅" and g("104") == "☁"
     assert g("302") == "⛈" and g("305") == "☔" and g("399") == "☔"
     assert g("400") == "❄" and g("501") == "≋"
     assert g("999") == "" and g(None) == "" and g("abc") == ""
-    print("ok weather_helpers: 风级/数值/观测时刻/图标")
+    print("ok weather_helpers: 风级/数值/图标")
 
 
 def test_parse_weather():
@@ -542,16 +537,16 @@ def test_parse_weather():
     assert snap == {
         "region": "海南省", "city": "海口市", "summary": "小雨",
         "temp": 14.7, "feels": 15.0, "humidity": 95.0,
-        "wind_kph": 15.5, "icon": "305", "observed": "15:10",
+        "wind_kph": 15.5, "icon": "305",
     }, snap
     snap2 = pet.parse_weather({**WEATHER_SAMPLE, "temperature": "14.7",
                                "humidity": "95", "feels_like": "15"})
     assert snap2["temp"] == 14.7 and snap2["humidity"] == 95.0 and snap2["feels"] == 15.0
     snap3 = pet.parse_weather({k: v for k, v in WEATHER_SAMPLE.items()
                                if k not in ("province", "feels_like", "wind_power",
-                                            "weather_icon", "report_time")})
+                                            "weather_icon")})
     assert snap3["region"] == "" and snap3["feels"] == 14.7 and snap3["wind_kph"] == 0
-    assert snap3["icon"] == "" and snap3["observed"] is None
+    assert snap3["icon"] == ""
     for key in ("city", "weather", "temperature", "humidity"):
         bad = dict(WEATHER_SAMPLE)
         bad.pop(key)
@@ -599,7 +594,7 @@ def test_weather_fetch():
 
 
 def test_weather_view():
-    """weather_view：标题拼接与去重、三行键值、脚注、图标表、空视图。"""
+    """weather_view：标题拼接与去重、三行键值、图标表、空视图；不再有观测时刻脚注。"""
     snap = pet.parse_weather(WEATHER_SAMPLE)
     v = pet.weather_view(snap)
     assert v["title"] == "海南省海口市"
@@ -609,8 +604,7 @@ def test_weather_view():
         {"label": "湿度", "value": "95%"},
         {"label": "风速", "value": "15.5 km/h"},
     ], v["rows"]
-    assert v["footer"] == "观测 15:10"
-    assert pet.weather_view({**snap, "observed": None})["footer"] is None, "没有观测时刻时不画脚注"
+    assert "footer" not in v, "卡片不再显示观测时刻脚注"
 
     def title(region, city):
         return pet.weather_view({**snap, "region": region, "city": city})["title"]
@@ -629,7 +623,7 @@ def test_weather_view():
     assert icon("400") == "❄" and icon("499") == "❄" and icon("500") == "≋"
     assert icon("999") == "" and icon("") == ""
     assert pet.weather_empty_view("暂时查不到天气") == {"title": "天气", "empty": "暂时查不到天气"}
-    print("ok weather_view: 标题/三行/脚注/图标表/空视图")
+    print("ok weather_view: 标题/三行/图标表/空视图")
 
 
 def test_import_pet(tmp_root):
